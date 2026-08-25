@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diário de Classe · Adesão Municipal</title>
+<style>
+  :root{
+    --bg:#f6f5fb;
+    --surface:#ffffff;
+    --surface-2:#f1eefb;
+    --fg:#221a3a;
+    --muted:#6b6487;
+    --border:#e5e1f2;
+    --accent:#8E5CF7;
+    --accent-600:#7a45e0;
+    --accent-soft:#efe8fd;
+    --success:#1d9e6a;
+    --warn:#d97706;
+    --danger:#dc4a4a;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(34,26,58,.05),0 8px 24px -12px rgba(120,90,220,.18);
+    --font-display:'Sora','Segoe UI',system-ui,sans-serif;
+    --font-body:'Inter','Segoe UI',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono','Cascadia Code',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-body);background:var(--bg);color:var(--fg);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1320px;margin:0 auto;padding:28px 24px 64px}
+
+  /* Header */
+  .appbar{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+  .brand-mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#9b6bff,#6d3bd6);display:grid;place-items:center;box-shadow:var(--shadow)}
+  .brand-mark svg{width:24px;height:24px}
+  .appbar .title{font-family:var(--font-display);font-weight:600;font-size:15px;letter-spacing:.02em}
+  .appbar .sub{font-size:12px;color:var(--muted)}
+  .govbar{margin:14px 0 26px;padding-top:14px;border-top:1px solid var(--border)}
+  .govbar .label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+  .tabbar{display:flex;gap:8px;margin:22px 0 26px;flex-wrap:wrap}
+  .tab{padding:10px 20px;border:1px solid var(--border);border-radius:99px;background:var(--surface);font-family:var(--font-body);font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s}
+  .tab:hover{border-color:var(--accent);color:var(--accent-600)}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px -6px rgba(142,92,247,.5)}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+
+  /* Resumo geral */
+  .hero-narr{background:linear-gradient(135deg,#8E5CF7,#6d3bd6);border-radius:18px;color:#fff;padding:28px 30px;position:relative;overflow:hidden;box-shadow:0 12px 32px -12px rgba(109,59,214,.5)}
+  .hero-narr .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:rgba(255,255,255,.8);font-weight:600}
+  .hero-narr h2{font-family:var(--font-display);font-size:clamp(22px,3vw,32px);font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:8px;max-width:22ch}
+  .hero-narr h2 b{color:#ffd98a;font-weight:700}
+  .hero-narr .hero-sub{font-size:14px;color:rgba(255,255,255,.88);margin-top:10px;max-width:60ch;line-height:1.55}
+  .funnel{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .funnel-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow)}
+  .funnel-card h3{font-family:var(--font-display);font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .funnel-card .f-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .funnel-row{display:flex;align-items:flex-end;gap:14px;margin-top:18px}
+  .funnel-col{flex:1}
+  .funnel-col .f-lab{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin-bottom:6px}
+  .funnel-col .f-val{font-family:var(--font-display);font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1}
+  .funnel-col .f-val small{font-size:15px;color:var(--muted);font-weight:500}
+  .funnel-col .f-delta{font-size:12px;margin-top:6px;font-weight:600}
+  .funnel-arrow{color:var(--muted);font-size:22px;padding-bottom:22px}
+  .f-del-pos{color:var(--danger)}
+  .f-del-neg{color:var(--success)}
+  .insights{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .insight{background:var(--surface-2);border-radius:14px;padding:16px 18px;font-size:13.5px;line-height:1.5}
+  .insight b{color:var(--accent-600);font-weight:700}
+  .insight .ic{font-weight:700;margin-right:8px}
+  @media (max-width:760px){
+    .funnel{grid-template-columns:1fr}
+    .insights{grid-template-columns:1fr}
+  }
+  h1.headline{font-family:var(--font-display);font-size:clamp(26px,4vw,38px);font-weight:600;letter-spacing:-.02em;line-height:1.1;margin-top:6px}
+  .lede{color:var(--muted);max-width:66ch;font-size:15px;margin-top:10px}
+
+  /* KPI row */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0 8px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi .k-label{font-size:12px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:8px}
+  .kpi .k-value{font-family:var(--font-display);font-size:34px;font-weight:600;letter-spacing:-.02em;margin-top:8px;line-height:1}
+  .kpi .k-value .unit{font-size:16px;color:var(--muted);font-weight:500}
+  .kpi .k-hint{font-size:12px;color:var(--muted);margin-top:8px}
+  .kpi.accent{background:linear-gradient(135deg,#8E5CF7,#6d3bd6);border:none;color:#fff}
+  .kpi.accent .k-label,.kpi.accent .k-hint,.kpi.accent .k-value .unit{color:rgba(255,255,255,.85)}
+  .kpi .spark{position:absolute;right:14px;top:16px;opacity:.9}
+
+  /* Section cards */
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+  .panel + .panel{margin-top:24px}
+  .sec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+  .sec-head h2{font-family:var(--font-display);font-size:20px;font-weight:600;letter-spacing:-.01em}
+  .sec-head .sub{color:var(--muted);font-size:13px;margin-top:4px}
+
+  /* Bars */
+  .bars{display:flex;flex-direction:column;gap:16px}
+  .bar-row .bar-top{display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px}
+  .bar-row .bar-top .name{font-weight:600}
+  .bar-row .bar-top .val{font-family:var(--font-mono);font-weight:600}
+  .bar-track{height:14px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;width:0;transition:width .9s cubic-bezier(.22,.61,.36,1)}
+
+  /* table */
+  .filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .filters .input, .filters select{height:42px;border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:0 14px;font-family:var(--font-body);font-size:14px;color:var(--fg);outline:none;min-width:180px}
+  .filters .input:focus, .filters select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .filters .input{flex:1;max-width:360px}
+  .table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:720px}
+  thead th{position:sticky;top:0;background:#fbfaff;text-align:left;padding:12px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1px solid var(--border);font-weight:600}
+  tbody td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr{transition:background .15s}
+  tbody tr:hover{background:var(--surface-2)}
+  td.num{font-family:var(--font-mono);text-align:center}
+  td.munic{font-weight:600;white-space:nowrap}
+  .tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
+  .tag.sim{background:var(--success);color:#fff}
+  .tag.zero{background:var(--surface-2);color:var(--muted)}
+  .row-link{color:var(--accent-600);font-weight:600;cursor:pointer;white-space:nowrap}
+  .row-link:hover{text-decoration:underline}
+  .tipo-cell{max-width:230px}
+  .foot{padding:12px 14px;color:var(--muted);font-size:12.5px;background:#fbfaff;border-top:1px solid var(--border)}
+  .chip-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{padding:7px 14px;border:1px solid var(--border);border-radius:99px;font-size:12.5px;font-weight:600;cursor:pointer;background:var(--surface);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent-600)}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px}
+
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(30,20,60,.5);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow-y:auto}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--surface);border-radius:18px;max-width:620px;width:100%;box-shadow:0 24px 60px -20px rgba(30,20,60,.4);overflow:hidden}
+  .modal-head{background:linear-gradient(135deg,#8E5CF7,#6d3bd6);color:#fff;padding:22px 26px;position:relative}
+  .modal-head h3{font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:-.01em}
+  .modal-head .sub{font-size:13px;color:rgba(255,255,255,.85);margin-top:4px}
+  .modal-close{position:absolute;right:16px;top:16px;width:34px;height:34px;border-radius:10px;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:16px;cursor:pointer}
+  .modal-body{padding:24px 26px}
+  .m-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+  .m-kpi{border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+  .m-kpi b{font-family:var(--font-display);font-size:22px;display:block;letter-spacing:-.01em}
+  .m-kpi span{font-size:11px;color:var(--muted)}
+  .modal-body h4{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:18px 0 10px;font-weight:600}
+  .det-list{display:flex;flex-direction:column;gap:8px}
+  .det-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--surface-2);border-radius:10px;font-size:13.5px}
+  .det-row .n{font-weight:600}
+  .det-row .v{font-family:var(--font-mono);font-weight:600}
+  .mini-bar{height:8px;border-radius:99px;background:#e6defa;overflow:hidden;margin-top:6px}
+  .mini-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .chip-mod{display:inline-block;padding:3px 8px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+  .chip-mod.on{background:var(--success);color:#fff}
+  .chip-mod.off{background:var(--surface-2);color:var(--muted)}
+
+  .escola-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+  .escola-kpi{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+  .escola-kpi.accent{background:linear-gradient(135deg,#8E5CF7,#6d3bd6);border:none;color:#fff}
+  .escola-kpi.accent .ek-label,.escola-kpi.accent .ek-hint{color:rgba(255,255,255,.85)}
+  .escola-kpi .ek-label{font-size:12px;color:var(--muted);font-weight:500}
+  .escola-kpi .ek-value{font-family:var(--font-display);font-size:30px;font-weight:600;letter-spacing:-.02em;margin-top:8px;line-height:1}
+  .escola-kpi .ek-hint{font-size:12px;color:var(--muted);margin-top:8px}
+  .escola-sub{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 14px;font-weight:600}
+  .escola-bars{display:flex;flex-direction:column;gap:14px}
+  .escola-bars .bar-top .name{display:flex;align-items:center;gap:8px}
+  .escola-bars .bar-top .name em{font-style:normal;font-size:11px;color:var(--muted);font-weight:500}
+
+  .sec-sub-head{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 12px;font-weight:600}
+  .topmunic-bars{display:flex;flex-direction:column;gap:11px}
+  .topmunic-bars .bar-top{display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px}
+  .topmunic-bars .bar-top .name{font-weight:600}
+  .topmunic-bars .bar-top .val{font-family:var(--font-mono);font-weight:600}
+  .tm-track{height:12px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+  .tm-fill{height:100%;border-radius:99px;background:var(--accent);width:0;transition:width .8s cubic-bezier(.22,.61,.36,1)}
+  .munic-escola-row .tm-fill{background:var(--accent-soft)}
+
+  .footnote{font-size:12px;color:var(--muted);margin-top:22px;padding-top:16px;border-top:1px solid var(--border);max-width:80ch}
+  .footnote b{color:var(--fg)}
+
+  @media (max-width:1000px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .escola-kpis{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:560px){
+    .wrap{padding:20px 14px 48px}
+    .kpis{grid-template-columns:1fr 1fr;gap:10px}
+    .kpi .k-value{font-size:26px}
+    .escola-kpis{grid-template-columns:1fr;gap:10px}
+    .filters .input{max-width:none;width:100%}
+    .filters{flex-direction:column}
+    .filters select{width:100%}
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Topo -->
+  <div class="appbar">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><path d="M9 7h7M9 11h7M9 15h4"></path></svg>
+    </div>
+    <div>
+      <div class="title">Diário de Classe</div>
+      <div class="sub">Sala do Futuro · Plataforma Municipal</div>
+    </div>
+  </div>
+
+  <div class="govbar">
+    <div class="label">Painel de Adesão · Diário de Classe Municipal</div>
+    <h1 class="headline">Quem está usando o Diário de Classe hoje?</h1>
+    <p class="lede">Panorama de quantos municípios e escolas usavam o Diário de Classe e quantos seguem lançando hoje. Dados das planilhas <b>OS168598</b> e <b>extração-DC-municipios</b>.</p>
+  </div>
+
+  <div class="tabbar" role="tablist" data-od-id="tabbar">
+    <button class="tab active" data-tab="tab-resumo" role="tab">Resumo geral</button>
+    <button class="tab" data-tab="tab-visao" role="tab">Visão geral</button>
+    <button class="tab" data-tab="tab-lancamentos" role="tab">Lançamentos 90 dias</button>
+  </div>
+
+  <!-- ============ TAB: Resumo geral ============ -->
+  <div class="tab-panel active" id="tab-resumo">
+    <div class="hero-narr" data-od-id="hero-resumo">
+      <div class="eyebrow">Resumo geral · Diário de Classe Municipal</div>
+      <h2 id="hero-line">Carregando…</h2>
+      <div class="hero-sub" id="hero-sub"></div>
+    </div>
+
+    <div class="funnel" data-od-id="funnel-resumo">
+      <div class="funnel-card" data-od-id="funnel-municipios">
+        <h3>Municípios</h3>
+        <div class="f-sub">que usavam no início do ano vs. que seguem lançando hoje</div>
+        <div class="funnel-row">
+          <div class="funnel-col">
+            <div class="f-lab">Usavam</div>
+            <div class="f-val" id="fu-mun-adesao">—</div>
+          </div>
+          <div class="funnel-arrow">→</div>
+          <div class="funnel-col">
+            <div class="f-lab">Seguem lançando</div>
+            <div class="f-val" id="fu-mun-lanc">—</div>
+            <div class="f-delta" id="fu-mun-delta"></div>
+          </div>
+        </div>
+      </div>
+      <div class="funnel-card" data-od-id="funnel-escolas">
+        <h3>Escolas</h3>
+        <div class="f-sub">que usavam o Diário vs. que seguem lançando hoje</div>
+        <div class="funnel-row">
+          <div class="funnel-col">
+            <div class="f-lab">Usavam</div>
+            <div class="f-val" id="fu-esc-adesao">—</div>
+          </div>
+          <div class="funnel-arrow">→</div>
+          <div class="funnel-col">
+            <div class="f-lab">Seguem lançando</div>
+            <div class="f-val" id="fu-esc-lanc">—</div>
+            <div class="f-delta" id="fu-esc-delta"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insights" data-od-id="insights-resumo"></div>
+  </div><!-- /tab-resumo -->
+
+  <div class="tab-panel" id="tab-visao">
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi accent" data-od-id="kpi-municipios">
+      <div class="k-label">Municípios com Diário ativo</div>
+      <div class="k-value" id="k-municipios">0 <span class="unit">/ 645</span></div>
+      <div class="k-hint">ao menos um módulo marcado como Sim</div>
+    </div>
+    <div class="kpi" data-od-id="kpi-adesao">
+      <div class="k-label">Taxa de adesão</div>
+      <div class="k-value" id="k-taxa">0<span class="unit">%</span></div>
+      <div class="k-hint">municípios ativos sobre o total</div>
+    </div>
+    <div class="kpi" data-od-id="kpi-uso">
+      <div class="k-label">Marcações “Sim” (linhas)</div>
+      <div class="k-value" id="k-sims">0</div>
+      <div class="k-hint">cada linha escola × tipo de ensino com “Sim” — não são escolas únicas</div>
+    </div>
+    <div class="kpi" data-od-id="kpi-urb">
+      <div class="k-label">Módulo mais usado</div>
+      <div class="k-value" style="font-size:24px;line-height:1.3" id="k-urb">—</div>
+      <div class="k-hint">Fechamento lidera em escolas únicas</div>
+    </div>
+  </div>
+
+  <!-- Uso por módulo -->
+  <div style="margin-top:24px">
+    <div class="panel" data-od-id="panel-modulos">
+      <div class="sec-head">
+        <div>
+          <h2>Uso por módulo</h2>
+          <div class="sub">Escolas únicas que marcaram “Sim” em cada módulo</div>
+        </div>
+      </div>
+      <div class="bars" id="modulos-bars"></div>
+    </div>
+  </div>
+
+  <!-- Resumo de escolas -->
+  <div class="panel" style="margin-top:24px" data-od-id="panel-resumo-escolas">
+    <div class="sec-head">
+      <div>
+        <h2>Resumo por escola</h2>
+        <div class="sub">Quantas escolas utilizam o Diário de Classe (basta um “Sim” em qualquer módulo)</div>
+      </div>
+    </div>
+    <div class="escola-kpis">
+      <div class="escola-kpi accent" data-od-id="escola-utilizam">
+        <div class="ek-label">Escolas que utilizam</div>
+        <div class="ek-value" id="escola-utilizam-v">0</div>
+        <div class="ek-hint">com ao menos um módulo marcado como Sim</div>
+      </div>
+      <div class="escola-kpi" data-od-id="escola-total">
+        <div class="ek-label">Total de escolas</div>
+        <div class="ek-value" id="escola-total-v">0</div>
+        <div class="ek-hint">na base da planilha</div>
+      </div>
+      <div class="escola-kpi" data-od-id="escola-taxa">
+        <div class="ek-label">Taxa de uso</div>
+        <div class="ek-value" id="escola-taxa-v">0%</div>
+        <div class="ek-hint">escolas que utilizam sobre o total</div>
+      </div>
+    </div>
+    <h4 class="escola-sub">Escolas que utilizam, por tipo de ensino</h4>
+    <div class="escola-bars" id="escola-bars"></div>
+  </div>
+
+  <!-- Escolas por município -->
+  <div class="panel" style="margin-top:24px" data-od-id="panel-municipios-escolas">
+    <div class="sec-head">
+      <div>
+        <h2>Escolas que utilizam, por município</h2>
+        <div class="sub">Escolas de cada município com “Sim” em qualquer módulo, sobre o total de escolas do município</div>
+      </div>
+    </div>
+    <div class="topmunic">
+      <div class="sec-sub-head">Top 10 municípios · % de escolas que utilizam</div>
+      <div class="topmunic-bars" id="topmunic-bars"></div>
+    </div>
+    <div class="filters" style="margin-top:20px">
+      <input type="text" class="input" id="busca-munic-escolas" placeholder="Buscar município…" autocomplete="off">
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Município</th>
+            <th class="num">Escolas que utilizam</th>
+            <th class="num">Total de escolas</th>
+            <th class="num">% que utiliza</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="munic-escolas-body"></tbody>
+      </table>
+    </div>
+    <div class="foot" id="munic-escolas-foot"></div>
+  </div>
+
+  <!-- Table -->
+  <div class="panel" style="margin-top:24px" data-od-id="panel-tabela">
+    <div class="sec-head">
+      <div>
+        <h2>Adesão por município e tipo de ensino</h2>
+        <div class="sub">Quantas marcações “Sim” há para cada tipo de ensino em cada município</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <input type="text" class="input" id="busca" placeholder="Buscar município…" autocomplete="off">
+      <select id="filtro-tipo">
+        <option value="__todos__">Todos os tipos de ensino</option>
+      </select>
+    </div>
+
+    <div class="chip-filter" id="tipo-chips"></div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Município</th>
+            <th>Tipo de ensino</th>
+            <th class="num">Frequência</th>
+            <th class="num">Reg. Aulas</th>
+            <th class="num">Avaliação</th>
+            <th class="num">Fechamento</th>
+            <th class="num">Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabela-body"></tbody>
+      </table>
+    </div>
+    <div class="foot" id="tabela-foot"></div>
+  </div>
+
+  <p class="footnote">
+    <b>Nota:</b> a planilha não traz coluna de URE (Unidade Regional de Ensino). Em vez disso, o painel oferece filtro por município e por tipo de ensino — o equivalente direto para localizar qualquer região desejada. “Total” = soma de marcações “Sim” nas 4 colunas de módulo da linha.
+  </p>
+
+  </div><!-- /tab-visao -->
+
+  <!-- ============ TAB: Lançamentos 90 dias ============ -->
+  <div class="tab-panel" id="tab-lancamentos">
+    <div class="kpis" data-od-id="lanc-kpis">
+      <div class="kpi accent" data-od-id="lanc-municipios">
+        <div class="k-label">Municípios com lançamentos</div>
+        <div class="k-value" id="lk-municipios">0</div>
+        <div class="k-hint">com ao menos uma escola lançando em 90 dias</div>
+      </div>
+      <div class="kpi" data-od-id="lanc-escolas">
+        <div class="k-label">Escolas com lançamentos</div>
+        <div class="k-value" id="lk-escolas">0</div>
+        <div class="k-hint">de <span id="lk-escolas-total">0</span> escolas na base</div>
+      </div>
+      <div class="kpi" data-od-id="lanc-escolas-pct">
+        <div class="k-label">Escolas com lançamentos</div>
+        <div class="k-value" id="lk-escolas-pct">0%</div>
+        <div class="k-hint">percentual sobre o total de escolas</div>
+      </div>
+      <div class="kpi" data-od-id="lanc-topmod">
+        <div class="k-label">Módulo com mais escolas</div>
+        <div class="k-value" style="font-size:24px;line-height:1.3" id="lk-topmod">—</div>
+        <div class="k-hint">entre as que lançaram em 90 dias</div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:24px" data-od-id="panel-lanc-modulos">
+      <div class="sec-head">
+        <div>
+          <h2>Escolas com lançamento por módulo (90 dias)</h2>
+          <div class="sub">Quantas escolas lançaram em cada módulo do Diário de Classe nos últimos 90 dias</div>
+        </div>
+      </div>
+      <div class="bars" id="lanc-modulos-bars"></div>
+    </div>
+
+    <div class="panel" style="margin-top:24px" data-od-id="panel-lanc-municipios">
+      <div class="sec-head">
+        <div>
+          <h2>Dos 250 que usavam, quem segue lançando</h2>
+          <div class="sub">Os 250 municípios que usavam o Diário — os 47 que seguem lançando vs. os 203 que pararam</div>
+        </div>
+      </div>
+      <div class="chip-filter" id="status-chips">
+        <button class="chip active" data-status="todos">Todos</button>
+        <button class="chip" data-status="seguem">Seguem lançando</button>
+        <button class="chip" data-status="pararam">Pararam</button>
+      </div>
+      <div class="filters">
+        <input type="text" class="input" id="busca-lanc-munic" placeholder="Buscar município…" autocomplete="off">
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Município</th>
+              <th>Status</th>
+              <th class="num">Escolas c/ lançamento</th>
+              <th class="num">Frequência</th>
+              <th class="num">Reg. Aulas</th>
+              <th class="num">Fechamento</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="lanc-munic-body"></tbody>
+        </table>
+      </div>
+      <div class="foot" id="lanc-munic-foot"></div>
+    </div>
+  </div><!-- /tab-lancamentos -->
+
+</div>
+
+<!-- Modal detalhe do município -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <button class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
+      <h3 id="modal-nome">Município</h3>
+      <div class="sub" id="modal-sub">Detalhe de adesão ao Diário de Classe</div>
+    </div>
+    <div class="modal-body">
+      <div class="m-kpis">
+        <div class="m-kpi"><b id="m-total">0</b><span id="m-total-label">marcações</span></div>
+        <div class="m-kpi"><b id="m-freq">0</b><span id="m-freq-label">Frequência</span></div>
+        <div class="m-kpi"><b id="m-reg">0</b><span id="m-reg-label">Reg. Aulas</span></div>
+        <div class="m-kpi"><b id="m-fech">0</b><span id="m-fech-label">Fechamento</span></div>
+      </div>
+      <h4 id="modal-tipos-title">Adesão por tipo de ensino</h4>
+      <div class="det-list" id="modal-tipos"></div>
+    </div>
+  </div>
+</div>
+
+<script src="dados-diario.js"></script>
+<script src="dados-lancamentos.js"></script>
+<script>
+(function(){
+  const D = window.DADOS;
+  const $ = id => document.getElementById(id);
+
+  const MODS = [
+    {key:'freq', label:'Frequência'},
+    {key:'reg', label:'Reg. Aulas'},
+    {key:'aval', label:'Avaliação'},
+    {key:'fech', label:'Fechamento'}
+  ];
+  const MOD_COLOR = {
+    freq:'#8E5CF7',
+    reg:'#5aa7f0',
+    aval:'#d97706',
+    fech:'#1d9e6a'
+  };
+
+  /* ---------- Resumo geral ---------- */
+  function renderResumo(){
+    if (!D || !L) return;
+    const o = D.overall, RE = D.resumoEscolas, LE = L.kpis;
+    const pctMun = (LE.municipiosLanc / o.municipiosComDiario * 100).toFixed(0);
+    const parouMun = o.municipiosComDiario - LE.municipiosLanc;
+    const parouEsc = RE.utilizam - LE.escolasLanc;
+
+    $('hero-line').innerHTML = 'No começo do ano, <b>'+o.municipiosComDiario.toLocaleString('pt-BR')+' municípios</b> usavam o Diário de Classe — mas <b>'+parouMun.toLocaleString('pt-BR')+' pararam</b> de lançar e hoje só <b>'+LE.municipiosLanc.toLocaleString('pt-BR')+'</b> seguem ativos.';
+    $('hero-sub').textContent = 'A queda foi abrupta: dos '+o.municipiosComDiario.toLocaleString('pt-BR')+' municípios que lançavam no início do ano, '+parouMun.toLocaleString('pt-BR')+' deixaram de lançar nos últimos 90 dias — só '+pctMun+'% continuaram. O mesmo acontece nas escolas.';
+
+    $('fu-mun-adesao').innerHTML = o.municipiosComDiario.toLocaleString('pt-BR');
+    $('fu-mun-lanc').textContent = LE.municipiosLanc.toLocaleString('pt-BR');
+    $('fu-mun-delta').className = 'f-delta f-del-pos';
+    $('fu-mun-delta').textContent = '−'+parouMun.toLocaleString('pt-BR')+' pararam de lançar';
+
+    $('fu-esc-adesao').innerHTML = RE.utilizam.toLocaleString('pt-BR');
+    $('fu-esc-lanc').textContent = LE.escolasLanc.toLocaleString('pt-BR');
+    $('fu-esc-delta').className = 'f-delta f-del-pos';
+    $('fu-esc-delta').textContent = '−'+parouEsc.toLocaleString('pt-BR')+' pararam de lançar';
+
+    // insights de síntese (sem repetir o detalhe por módulo)
+    const insights = $('insights-resumo');
+    insights.innerHTML = '';
+    const ins = [
+      {ic:'①', html:'<b>O abandono foi geral, não pontual.</b> '+parouMun.toLocaleString('pt-BR')+' dos '+o.municipiosComDiario.toLocaleString('pt-BR')+' municípios (81%) pararam de lançar — só '+LE.municipiosLanc.toLocaleString('pt-BR')+' continuam.'},
+      {ic:'②', html:'<b>O mesmo vale para as escolas.</b> '+parouEsc.toLocaleString('pt-BR')+' das '+RE.utilizam.toLocaleString('pt-BR')+' escolas que usavam deixaram de lançar em 90 dias.'},
+      {ic:'③', html:'<b>O uso restante é concentrado.</b> Taubaté lidera com '+L.municipios[0].escolasLanc.toLocaleString('pt-BR')+' escolas lançando, seguido de Itapeva e São João da Boa Vista.'}
+    ];
+    ins.forEach(i=>{
+      const el = document.createElement('div');
+      el.className = 'insight';
+      el.innerHTML = '<span class="ic">'+i.ic+'</span>'+i.html;
+      insights.appendChild(el);
+    });
+  }
+
+  /* ---------- Abas ---------- */
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x===t));
+      document.querySelectorAll('.tab-panel').forEach(p=>{
+        p.classList.toggle('active', p.id === t.getAttribute('data-tab'));
+        if (p.classList.contains('active') && p.id==='tab-resumo') renderResumo();
+        if (p.classList.contains('active') && p.id==='tab-lancamentos') renderLanc();
+      });
+    });
+  });
+
+  /* ---------- Lançamentos 90 dias ---------- */
+  const L = window.DADOS_LANC;
+  function fmtNum(n){ return Number(n).toLocaleString('pt-BR'); }
+  const MOD_LABEL = {freq:'Frequência',reg:'Reg. Aulas',aval:'Avaliação',fech:'Fechamento'};
+  function renderLanc(){
+    if (!L) return;
+    $('lk-municipios').textContent = L.kpis.municipiosLanc.toLocaleString('pt-BR');
+    $('lk-escolas').textContent = L.kpis.escolasLanc.toLocaleString('pt-BR');
+    $('lk-escolas-total').textContent = L.kpis.totalEscolas.toLocaleString('pt-BR');
+    const pctEsc = (L.kpis.escolasLanc / L.kpis.totalEscolas * 100).toFixed(1);
+    $('lk-escolas-pct').textContent = pctEsc.replace('.',',') + '%';
+    const top = ['freq','reg','aval','fech'].reduce((best,k)=> L.kpis.modEscolas[k] > L.kpis.modEscolas[best] ? k : best, 'freq');
+    $('lk-topmod').textContent = MOD_LABEL[top];
+
+    // barras por módulo (escolas, não turmas)
+    const maxV = Math.max(L.kpis.modEscolas.freq, L.kpis.modEscolas.reg, L.kpis.modEscolas.aval, L.kpis.modEscolas.fech);
+    const barsWrap = $('lanc-modulos-bars');
+    barsWrap.innerHTML = '';
+    MODS.forEach(m=>{
+      const val = L.kpis.modEscolas[m.key];
+      const pct = Math.round(val / maxV * 100);
+      const el = document.createElement('div');
+      el.className = 'bar-row';
+      el.innerHTML =
+        '<div class="bar-top"><span class="name">'+m.label+'</span><span class="val">'+val.toLocaleString('pt-BR')+' escolas</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" data-w="'+pct+'" style="background:'+MOD_COLOR[m.key]+'"></div></div>';
+      barsWrap.appendChild(el);
+    });
+
+    // tabela por município: os 250 que usavam × status de lançamento
+    const body = $('lanc-munic-body');
+    const q = ($('busca-lanc-munic') && $('busca-lanc-munic').value.trim().toLowerCase()) || '';
+    const status = lancStatus || 'todos';
+    const lancMap = new Map(L.municipios.map(m=>[m.nome, m]));
+    const rows = (D.municipiosEscolas || []).map(mu=>{
+      const lm = lancMap.get(mu.nome);
+      const segue = !!(lm && lm.escolasLanc > 0);
+      return { nome: mu.nome, segue, lm };
+    });
+    let view = rows;
+    if (status === 'seguem') view = view.filter(r=>r.segue);
+    if (status === 'pararam') view = view.filter(r=>!r.segue);
+    if (q) view = view.filter(r=>r.nome.toLowerCase().includes(q));
+    body.innerHTML = '';
+    if (view.length===0){
+      body.innerHTML = '<tr><td colspan="7" class="empty">Nenhum município encontrado.</td></tr>';
+      $('lanc-munic-foot').textContent = '0 municípios exibidos';
+      return;
+    }
+    view.forEach(r=>{
+      const lm = r.lm;
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="munic">'+cap(r.nome)+'</td>' +
+        '<td>'+(r.segue?'<span class="tag sim">Seguem lançando</span>':'<span class="tag zero" style="background:#fbe4e4;color:#b33030">Pararam</span>')+'</td>' +
+        '<td class="num">'+(r.segue?'<span class="tag sim">'+(lm?lm.escolasLanc:0)+'</span>':'<span class="tag zero">0</span>')+'</td>' +
+        '<td class="num">'+(lm && lm.freq>0?'<span class="tag sim">'+lm.freq+'</span>':'<span class="tag zero">0</span>')+'</td>' +
+        '<td class="num">'+(lm && lm.reg>0?'<span class="tag sim">'+lm.reg+'</span>':'<span class="tag zero">0</span>')+'</td>' +
+        '<td class="num">'+(lm && lm.fech>0?'<span class="tag sim">'+lm.fech+'</span>':'<span class="tag zero">0</span>')+'</td>' +
+        '<td class="row-link" data-munic="'+r.nome+'">Detalhar</td>';
+      body.appendChild(tr);
+    });
+    const seguemCount = view.filter(r=>r.segue).length;
+    $('lanc-munic-foot').textContent = view.length + ' municípios exibidos ('+seguemCount+' seguem · '+(view.length-seguemCount)+' pararam)' + ' · clique em “Detalhar” para ver as escolas';
+    body.querySelectorAll('.row-link').forEach(link=>{
+      link.addEventListener('click', ()=> openLancModal(link.getAttribute('data-munic')));
+    });
+  }
+  function openLancModal(munic){
+    $('modal-nome').textContent = cap(munic);
+    $('modal-sub').textContent = 'Escolas com lançamento nos últimos 90 dias';
+    $('modal-tipos-title').textContent = 'Escolas com lançamento · Sim/Não por módulo';
+    const m = L.municipios.find(x=>x.nome===munic);
+    $('m-total').textContent = m ? m.escolasLanc : 0;
+    $('m-total-label').textContent = 'escolas com lançamento';
+    $('m-freq').textContent = m ? m.freq : 0;
+    $('m-freq-label').textContent = 'Frequência';
+    $('m-reg').textContent = m ? m.reg : 0;
+    $('m-reg-label').textContent = 'Reg. Aulas';
+    $('m-fech').textContent = m ? m.fech : 0;
+    $('m-fech-label').textContent = 'Fechamento';
+    const escList = L.escolas.filter(e=>e.municipio===munic).slice(0,60);
+    const wrap = $('modal-tipos');
+    wrap.innerHTML = '';
+    if (escList.length===0){
+      wrap.innerHTML = '<div class="empty">Nenhuma escola com lançamento neste município.</div>';
+    } else {
+      escList.forEach(e=>{
+        const badges = MODS.map(mm=>{
+          const on = e[mm.key]===1;
+          return '<span class="chip-mod '+(on?'on':'off')+'" title="'+MOD_LABEL[mm.key]+'">'+MOD_LABEL[mm.key].slice(0,3)+'</span>';
+        }).join('');
+        const row = document.createElement('div');
+        row.className='det-row';
+        row.innerHTML = '<span class="n">'+e.escola+'</span><span class="v">'+badges+'</span>';
+        wrap.appendChild(row);
+      });
+      if (escList.length >= 60) {
+        const more = document.createElement('div');
+        more.className='empty';
+        more.textContent = 'Mostrando as 60 primeiras escolas com lançamento deste município.';
+        wrap.appendChild(more);
+      }
+    }
+    $('modal-bg').classList.add('open');
+  }
+  if ($('busca-lanc-munic')) $('busca-lanc-munic').addEventListener('input', renderLanc);
+  let lancStatus = 'todos';
+  const statusChips = document.querySelectorAll('#status-chips .chip');
+  statusChips.forEach(ch=>{
+    ch.addEventListener('click', ()=>{
+      lancStatus = ch.getAttribute('data-status');
+      statusChips.forEach(x=>x.classList.toggle('active', x===ch));
+      renderLanc();
+    });
+  });
+
+  /* ---------- KPIs ---------- */
+  const o = D.overall;
+  const taxa = (o.municipiosComDiario / o.totalMunicipios * 100).toFixed(1);
+  $('k-municipios').innerHTML = o.municipiosComDiario + ' <span class="unit">/ ' + o.totalMunicipios + '</span>';
+  $('k-taxa').innerHTML = taxa.replace('.',',') + '<span class="unit">%</span>';
+  $('k-sims').textContent = o.totalSims.toLocaleString('pt-BR');
+  $('k-urb').textContent = 'Fechamento';
+
+  /* ---------- Módulos bars ---------- */
+  const ME = D.modulosEscolas;
+  const maxMod = Math.max(ME.freq, ME.reg, ME.aval, ME.fech);
+  const modBars = $('modulos-bars');
+  MODS.forEach(m => {
+    const val = ME[m.key];
+    const pct = Math.round(val / maxMod * 100);
+    const el = document.createElement('div');
+    el.className = 'bar-row';
+    el.innerHTML =
+      '<div class="bar-top"><span class="name">'+m.label+'</span><span class="val">'+val.toLocaleString('pt-BR')+' escolas</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" data-w="'+pct+'" style="background:'+MOD_COLOR[m.key]+'"></div></div>';
+    modBars.appendChild(el);
+  });
+
+  /* ---------- Resumo de escolas ---------- */
+  const RE = D.resumoEscolas;
+  $('escola-utilizam-v').textContent = RE.utilizam.toLocaleString('pt-BR');
+  $('escola-total-v').textContent = RE.total.toLocaleString('pt-BR');
+  const escTaxa = (RE.utilizam / RE.total * 100).toFixed(1);
+  $('escola-taxa-v').textContent = escTaxa.replace('.',',') + '%';
+  const escBars = $('escola-bars');
+  const maxEsc = RE.porTipo[0] ? RE.porTipo[0].utilizam : 1;
+  RE.porTipo.forEach(t=>{
+    const pct = Math.round(t.utilizam / maxEsc * 100);
+    const el = document.createElement('div');
+    el.className = 'bar-row';
+    el.innerHTML =
+      '<div class="bar-top"><span class="name">'+cap(t.tipo)+'<em>· '+t.escolas.toLocaleString('pt-BR')+' escolas no total</em></span><span class="val">'+t.utilizam.toLocaleString('pt-BR')+'</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" data-w="'+pct+'" style="background:#8E5CF7"></div></div>';
+    escBars.appendChild(el);
+  });
+
+  /* ---------- Escolas por município ---------- */
+  const MEsc = D.municipiosEscolas;
+  const maxMEsc = MEsc[0] ? MEsc[0].escolas : 1;
+  const topBars = $('topmunic-bars');
+  MEsc.slice(0,10).forEach(m=>{
+    const pct = Math.round(m.escolas / maxMEsc * 100);
+    const el = document.createElement('div');
+    el.innerHTML =
+      '<div class="bar-top"><span class="name">'+cap(m.nome)+'</span><span class="val">'+m.escolas.toLocaleString('pt-BR')+' · '+fmtPct(m.pct)+'</span></div>' +
+      '<div class="tm-track"><div class="tm-fill" data-w="'+pct+'"></div></div>';
+    topBars.appendChild(el);
+  });
+  const municBody = $('munic-escolas-body');
+  function renderMunicEscolas(){
+    const q = $('busca-munic-escolas').value.trim().toLowerCase();
+    let rows = MEsc;
+    if (q) rows = rows.filter(m=>m.nome.toLowerCase().includes(q));
+    municBody.innerHTML = '';
+    if (rows.length===0){
+      municBody.innerHTML = '<tr><td colspan="5" class="empty">Nenhum município encontrado.</td></tr>';
+      $('munic-escolas-foot').textContent = '0 municípios exibidos';
+      return;
+    }
+    rows.slice(0,100).forEach(m=>{
+      const tr = document.createElement('tr');
+      tr.className = 'munic-escola-row';
+      tr.innerHTML =
+        '<td class="munic">'+cap(m.nome)+'</td>' +
+        '<td class="num"><span class="tag sim">'+m.escolas+'</span></td>' +
+        '<td class="num">'+m.total+'</td>' +
+        '<td class="num"><div class="tm-track" style="width:130px;display:inline-block;vertical-align:middle"><div class="tm-fill" style="width:'+m.pct+'%"></div></div> <b style="font-family:var(--font-mono)">'+fmtPct(m.pct)+'</b></td>' +
+        '<td class="row-link" data-munic="'+m.nome+'" data-modo="escolas">Detalhar</td>';
+      municBody.appendChild(tr);
+    });
+    const vis = Math.min(rows.length, 100);
+    $('munic-escolas-foot').textContent = vis + ' de ' + rows.length + ' municípios exibidos' + (rows.length>100?' (use a busca para refinar)':'');
+    municBody.querySelectorAll('.row-link').forEach(link=>{
+      link.addEventListener('click', ()=>{
+        openModal(link.getAttribute('data-munic'), 'escolas');
+      });
+    });
+  }
+  $('busca-munic-escolas').addEventListener('input', renderMunicEscolas);
+  renderMunicEscolas();
+
+  function fmtPct(p){
+    const s = String(p);
+    return s.indexOf('.')>=0 ? s.replace('.',',')+'%' : s+'%';
+  }
+
+  /* ---------- Tabela ---------- */
+  let tipoFiltro = '__todos__';
+  let busca = '';
+
+  // chips de tipos mais comuns (top 6)
+  const chipTipos = D.tipos.slice(0,6);
+  const chipWrap = $('tipo-chips');
+  const mkChip = (val,label) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (val===tipoFiltro?' active':'');
+    b.textContent = label;
+    b.onclick = ()=>{ tipoFiltro = val; renderChips(); renderTable(); };
+    chipWrap.appendChild(b);
+  };
+  mkChip('__todos__','Todos');
+  chipTipos.forEach(t=>mkChip(t.nome, cap(t.nome)));
+  function renderChips(){ [...chipWrap.children].forEach(c=>{ c.classList.toggle('active', c.textContent===cap(tipoFiltro)|| (tipoFiltro==='__todos__'&&c.textContent==='Todos')); }); }
+
+  // select de tipos
+  const sel = $('filtro-tipo');
+  D.tipos.forEach(t=>{
+    const op = document.createElement('option');
+    op.value = t.nome; op.textContent = cap(t.nome);
+    sel.appendChild(op);
+  });
+  sel.addEventListener('change', ()=>{ tipoFiltro = sel.value; renderChips(); renderTable(); });
+  $('busca').addEventListener('input', e=>{ busca = e.target.value.trim().toLowerCase(); renderTable(); });
+
+  function cap(s){
+    return s.toLowerCase().replace(/\b\w/g, c=>c.toUpperCase());
+  }
+
+  function renderTable(){
+    const body = $('tabela-body');
+    let rows = D.munTipo.slice();
+    if (tipoFiltro !== '__todos__') rows = rows.filter(r=>r.tipo===tipoFiltro);
+    if (busca) rows = rows.filter(r=>r.munic.toLowerCase().includes(busca));
+    rows.sort((a,b)=> b.total - a.total || a.munic.localeCompare(b.munic));
+
+    body.innerHTML = '';
+    if (rows.length===0){
+      body.innerHTML = '<tr><td colspan="8" class="empty">Nenhum resultado para os filtros atuais.</td></tr>';
+      $('tabela-foot').textContent = '0 registros exibidos';
+      return;
+    }
+    rows.slice(0,200).forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="munic">'+r.munic+'</td>' +
+        '<td class="tipo-cell">'+cap(r.tipo)+'</td>' +
+        '<td class="num">'+(r.freq? r.freq : '<span class="tag zero">0</span>')+'</td>' +
+        '<td class="num">'+(r.reg? r.reg : '<span class="tag zero">0</span>')+'</td>' +
+        '<td class="num">'+(r.aval? r.aval : '<span class="tag zero">0</span>')+'</td>' +
+        '<td class="num">'+(r.fech? r.fech : '<span class="tag zero">0</span>')+'</td>' +
+        '<td class="num"><span class="tag sim">'+r.total+'</span></td>' +
+        '<td class="row-link" data-munic="'+r.munic+'" data-tipo="'+r.tipo+'">Detalhe</td>';
+      body.appendChild(tr);
+    });
+    const vis = Math.min(rows.length, 200);
+    $('tabela-foot').textContent = vis + ' de ' + rows.length + ' registros exibidos' + (rows.length>200?' (use os filtros para refinar)':'');
+    // bind detalhe
+    body.querySelectorAll('.row-link').forEach(link=>{
+      link.addEventListener('click', ()=>{
+        openModal(link.getAttribute('data-munic'));
+      });
+    });
+  }
+
+  /* ---------- Modal ---------- */
+  function openModal(munic, modo){
+    $('modal-nome').textContent = cap(munic);
+    const wrap = $('modal-tipos');
+    wrap.innerHTML = '';
+    if (modo === 'escolas'){
+      const me = D.municipiosEscolas.find(x=>x.nome===munic);
+      $('modal-sub').textContent = 'Escolas que utilizam o Diário de Classe, por tipo de ensino';
+      $('modal-tipos-title').textContent = 'Escolas que utilizam, por tipo de ensino';
+      $('m-total').textContent = me ? me.escolas : 0;
+      $('m-total-label').textContent = 'escolas utilizam';
+      $('m-freq').textContent = me ? me.total : 0;
+      $('m-freq-label').textContent = 'total de escolas';
+      $('m-reg').textContent = me ? fmtPct(me.pct) : '0%';
+      $('m-reg-label').textContent = '% que utiliza';
+      $('m-fech').textContent = '—';
+      $('m-fech-label').textContent = '—';
+      const tiposList = D.municTipoEscolas.filter(r=>r.munic===munic).sort((a,b)=>b.escolas-a.escolas);
+      const usamTotal = me ? me.escolas : 1;
+      if (tiposList.length===0){
+        wrap.innerHTML = '<div class="empty">Nenhuma escola deste município utiliza o Diário de Classe.</div>';
+      } else {
+        tiposList.forEach(t=>{
+          const pct = Math.round(t.escolas / Math.max(1, usamTotal) * 100);
+          const row = document.createElement('div');
+          row.className='det-row';
+          row.innerHTML = '<span class="n">'+cap(t.tipo)+'</span><span class="v">'+t.escolas+' escolas</span>';
+          wrap.appendChild(row);
+          const mb = document.createElement('div');
+          mb.className='mini-bar'; mb.innerHTML = '<i style="width:'+pct+'%"></i>';
+          wrap.appendChild(mb);
+        });
+      }
+    } else {
+      const m = D.municipios.find(x=>x.nome===munic);
+      if(!m) return;
+      $('modal-sub').textContent = 'Detalhe de adesão ao Diário de Classe';
+      $('modal-tipos-title').textContent = 'Adesão por tipo de ensino';
+      $('m-total').textContent = m.total;
+      $('m-total-label').textContent = 'marcações';
+      $('m-freq').textContent = m.freq;
+      $('m-freq-label').textContent = 'Frequência';
+      $('m-reg').textContent = m.reg;
+      $('m-reg-label').textContent = 'Reg. Aulas';
+      $('m-fech').textContent = m.fech;
+      $('m-fech-label').textContent = 'Fechamento';
+      const tiposList = D.munTipo.filter(r=>r.munic===munic).sort((a,b)=>b.total-a.total);
+      tiposList.forEach(t=>{
+        const pct = Math.round(t.total / Math.max(1, m.total) * 100);
+        const row = document.createElement('div');
+        row.className='det-row';
+        row.innerHTML = '<span class="n">'+cap(t.tipo)+'</span><span class="v">'+t.total+' marcações</span>';
+        wrap.appendChild(row);
+        const mb = document.createElement('div');
+        mb.className='mini-bar'; mb.innerHTML = '<i style="width:'+pct+'%"></i>';
+        wrap.appendChild(mb);
+      });
+    }
+    $('modal-bg').classList.add('open');
+  }
+  $('modal-close').addEventListener('click', ()=> $('modal-bg').classList.remove('open'));
+  $('modal-bg').addEventListener('click', e=>{ if(e.target===e.currentTarget) $('modal-bg').classList.remove('open'); });
+
+  /* ---------- Animate bars ---------- */
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('.bar-fill').forEach(b=>{ b.style.width = b.getAttribute('data-w')+'%'; });
+    document.querySelectorAll('.tm-fill').forEach(b=>{ b.style.width = b.getAttribute('data-w')+'%'; });
+  });
+
+  renderResumo();
+  renderTable();
+})();
+</script>
+
+
+</body></html>
